@@ -5,24 +5,6 @@ then logic/robustness issues found by inspection, then minor/style issues.
 
 ## Logic/robustness issues (found by inspection)
 
-### 4. `docmodules` pushes a markdown path even when the source file is skipped
-
-`src/modules.jl:100-116`
-
-```julia
-if ext == ".jl"
-    cp(...); Literate.markdown(...)
-else
-    @warn "... appears to be not a Julia file, skipping"
-end
-push!(example_md, joinpath(x_examples, splitext(basename(example_source))[1] * ".md"))
-```
-
-The `push!` runs unconditionally, so a non-`.jl` entry still contributes a `.md` path that was
-never generated; `makedocs` later gets handed a dangling reference.
-
-**Fix:** move the `push!` inside the `if ext == ".jl"` branch.
-
 ### 5. Asymmetric/fragile Pkg environment switching across the two Pluto extensions
 
 - `ExampleJugglerPlutoStaticHTMLExt.docplutostatichtml` saves

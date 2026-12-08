@@ -13,6 +13,8 @@ All notable changes to this project will be documented in this file.
 - Keep the internal bookkeeping variables of `@plotmodule`, `@plotmodules`, `@testmodule`,
   `@plotscript` and `@plotscripts` in `let` blocks so they no longer shadow names such as
   `mod`, `sources`, `base` or `ext` in the calling module
+- `docmodules` no longer returns a path to a markdown file for skipped non-Julia entries
+  (and keeps titles and paths aligned for the remaining entries)
 
 ## [2.8.0] - 2026-10-11
 - `invokelatest` for plot generation from scripts

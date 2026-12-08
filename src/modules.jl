@@ -96,10 +96,10 @@ function docmodules(
     thisdir = pwd()
     md_dir = example_md_dir(x_examples)
     modulelist = homogenize_notebooklist(modules)
-    modules = last.(modulelist)
-    example_sources = joinpath.(example_dir, modules)
+    example_sources = joinpath.(example_dir, last.(modulelist))
     example_md = String[]
-    for example_source in example_sources
+    example_titles = String[]
+    for (title, example_source) in zip(first.(modulelist), example_sources)
         example_base, ext = splitext(example_source)
         if ext == ".jl"
             cp(example_source, joinpath(example_md_dir(x_examples), basename(example_source)); force)
@@ -111,16 +111,17 @@ function docmodules(
                 preprocess = buffer -> replace_source_url(buffer, basename(example_source)),
                 postprocess = replace_atat
             )
+            push!(example_md, joinpath(x_examples, splitext(basename(example_source))[1] * ".md"))
+            push!(example_titles, title)
         else
             @warn "$(example_source) appears to be not a Julia file, skipping"
         end
-        push!(example_md, joinpath(x_examples, splitext(basename(example_source))[1] * ".md"))
     end
     cd(thisdir)
     return if use_module_titles || use_script_titles
         example_md
     else
-        Pair.(first.(modulelist), example_md)
+        Pair.(example_titles, example_md)
     end
 end
 
