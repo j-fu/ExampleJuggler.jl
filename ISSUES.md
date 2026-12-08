@@ -5,29 +5,6 @@ then logic/robustness issues found by inspection, then minor/style issues.
 
 ## Confirmed bugs (reproduced at runtime)
 
-### 1. `ENV["PLUTO_PROJECT"] = nothing` does not clear the variable
-
-`ext/ExampleJugglerPlutoExt.jl:42`
-
-```julia
-ENV["PLUTO_PROJECT"] = nothing
-```
-
-`Base.EnvDict`'s `setindex!` stringifies the value, so this stores the literal string
-`"nothing"` instead of deleting the key. Verified:
-
-```julia
-julia> ENV["X"] = nothing; ENV["X"]
-"nothing"
-```
-
-The documented notebook idiom
-(`haskey(ENV, "PLUTO_PROJECT") && Pkg.activate(ENV["PLUTO_PROJECT"])`) will therefore stay
-`true` forever after the first notebook test, and will later try to `Pkg.activate("nothing")`,
-silently creating/activating a bogus `nothing` environment.
-
-**Fix:** `delete!(ENV, "PLUTO_PROJECT")`.
-
 ### 2. Dead/broken default argument in `homogenize_notebooklist`
 
 `src/common.jl:81`
