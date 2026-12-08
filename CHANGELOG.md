@@ -2,6 +2,33 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Fixed
+
+- `testplutonotebook` restores a previously set `PLUTO_PROJECT` environment variable
+  (or removes it if it was unset) instead of leaving it set to the literal string `"nothing"`
+- Remove the broken default argument from `homogenize_notebooklist`, which used to error
+  with `too many parameters for type Array` when called without arguments
+- Keep the internal bookkeeping variables of `@plotmodule`, `@plotmodules`, `@testmodule`,
+  `@plotscript` and `@plotscripts` in `let` blocks so they no longer shadow names such as
+  `mod`, `sources`, `base` or `ext` in the calling module
+- `docmodules` no longer returns a path to a markdown file for skipped non-Julia entries
+  (and keeps titles and paths aligned for the remaining entries)
+- `docplutostatichtml` and `docplutosliderserver` restore the previously active Pkg project
+  in a `finally` block; `docplutosliderserver` now restores it at all (previously it left the
+  notebook environment active)
+- `docmodules` and `docplutonotebooks` restore the working directory in a `finally` block,
+  so a failure during documentation generation no longer leaves the process in another
+  directory
+
+### Changed
+
+- Factor the common line replacement logic of `replace_source_url` and `replace_atat` into
+  a shared `replace_lines` helper
+- Generate module names in `randmod()` from a full random UUIDv4 instead of the
+  8-character time-low fragment of a UUIDv1
+
 ## [2.8.0] - 2026-10-11
 - `invokelatest` for plot generation from scripts
 - Julia >=1.10

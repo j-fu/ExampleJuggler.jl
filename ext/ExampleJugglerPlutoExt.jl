@@ -9,6 +9,8 @@ function testplutonotebook(notebookname::String; pluto_project = Base.active_pro
     if verbose()
         @info "running notebook $(basename(notebookname))"
     end
+    pluto_project_was_set = haskey(ENV, "PLUTO_PROJECT")
+    pluto_project_restore = get(ENV, "PLUTO_PROJECT", nothing)
     if pluto_project != nothing
         ENV["PLUTO_PROJECT"] = pluto_project
     end
@@ -39,7 +41,11 @@ function testplutonotebook(notebookname::String; pluto_project = Base.active_pro
             """
         end
     end
-    ENV["PLUTO_PROJECT"] = nothing
+    if pluto_project_was_set
+        ENV["PLUTO_PROJECT"] = pluto_project_restore
+    else
+        delete!(ENV, "PLUTO_PROJECT")
+    end
     return !errored
 end
 

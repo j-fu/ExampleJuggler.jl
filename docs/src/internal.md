@@ -1,6 +1,7 @@
 # Internal API
 
 ```@docs
+ExampleJuggler.replace_lines
 ExampleJuggler.replace_source_url
 ExampleJuggler.replace_atat
 ExampleJuggler.testplutonotebook

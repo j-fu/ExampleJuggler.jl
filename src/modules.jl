@@ -1,17 +1,25 @@
 """
+    replace_lines(input, pattern, replacement)
+
+Return `input` with `pattern` replaced by `replacement` in each line.
+"""
+function replace_lines(input, pattern, replacement)
+    lines_in = collect(eachline(IOBuffer(input)))
+    lines_out = IOBuffer()
+    for line in lines_in
+        println(lines_out, replace(line, pattern => replacement))
+    end
+    return String(take!(lines_out))
+end
+
+
+"""
     replace_source_url(input, source_url)
 
 Replace "@__SOURCE_URL__" marker with url of source.
 Used for preprocessing the input of `Literate.markdown` in [`ExampleJuggler.docmodules`](@ref).
 """
-function replace_source_url(input, source_url)
-    lines_in = collect(eachline(IOBuffer(input)))
-    lines_out = IOBuffer()
-    for line in lines_in
-        println(lines_out, replace(line, "@__SOURCE_URL__" => source_url))
-    end
-    return String(take!(lines_out))
-end
+replace_source_url(input, source_url) = replace_lines(input, "@__SOURCE_URL__", source_url)
 
 
 """
@@ -20,14 +28,7 @@ end
 Replace "@@" marker with "@".
 Used for postprocessing the output of `Literate.markdown` in [`ExampleJuggler.docmodules`](@ref).
 """
-function replace_atat(input)
-    lines_in = collect(eachline(IOBuffer(input)))
-    lines_out = IOBuffer()
-    for line in lines_in
-        println(lines_out, replace(line, "@@" => "@"))
-    end
-    return String(take!(lines_out))
-end
+replace_atat(input) = replace_lines(input, "@@", "@")
 
 
 """
@@ -38,14 +39,15 @@ Include module into context of calling module and execute `generateplots(;kwargs
 macro plotmodule(source, kwargs...)
     return esc(
         :(
-            mod = include($source);
-            if Base.invokelatest(isdefined, mod, :generateplots)
-                ExampleJuggler.verbose() && @info "generating plots for " * normpath($(source))
-                Base.invokelatest(
-                    Base.invokelatest(getproperty, mod, :generateplots),
-                    ExampleJuggler.example_md_dir(ExampleJuggler.module_examples);
-                    $(kwargs...)
-                )
+            let mod = include($source)
+                if Base.invokelatest(isdefined, mod, :generateplots)
+                    ExampleJuggler.verbose() && @info "generating plots for " * normpath($(source))
+                    Base.invokelatest(
+                        Base.invokelatest(getproperty, mod, :generateplots),
+                        ExampleJuggler.example_md_dir(ExampleJuggler.module_examples);
+                        $(kwargs...)
+                    )
+                end
             end
         )
     )
@@ -59,11 +61,12 @@ Plot several scripts defining modules via [`@plotmodule`](@ref).
 macro plotmodules(example_dir, modules, kwargs...)
     return esc(
         quote
-            sources = last.(ExampleJuggler.homogenize_notebooklist($(modules)))
-            for source in sources
-                base, ext = splitext(source)
-                if ext == ".jl"
-                    ExampleJuggler.@plotmodule(joinpath($example_dir, source), $(kwargs...))
+            let sources = last.(ExampleJuggler.homogenize_notebooklist($(modules)))
+                for source in sources
+                    base, ext = splitext(source)
+                    if ext == ".jl"
+                        ExampleJuggler.@plotmodule(joinpath($example_dir, source), $(kwargs...))
+                    end
                 end
             end
         end
@@ -92,33 +95,37 @@ function docmodules(
     )
     startroot!(pwd())
     thisdir = pwd()
-    md_dir = example_md_dir(x_examples)
-    modulelist = homogenize_notebooklist(modules)
-    modules = last.(modulelist)
-    example_sources = joinpath.(example_dir, modules)
-    example_md = String[]
-    for example_source in example_sources
-        example_base, ext = splitext(example_source)
-        if ext == ".jl"
-            cp(example_source, joinpath(example_md_dir(x_examples), basename(example_source)); force)
-            Literate.markdown(
-                example_source,
-                md_dir;
-                documenter = false,
-                info = verbose(),
-                preprocess = buffer -> replace_source_url(buffer, basename(example_source)),
-                postprocess = replace_atat
-            )
-        else
-            @warn "$(example_source) appears to be not a Julia file, skipping"
+    try
+        md_dir = example_md_dir(x_examples)
+        modulelist = homogenize_notebooklist(modules)
+        example_sources = joinpath.(example_dir, last.(modulelist))
+        example_md = String[]
+        example_titles = String[]
+        for (title, example_source) in zip(first.(modulelist), example_sources)
+            example_base, ext = splitext(example_source)
+            if ext == ".jl"
+                cp(example_source, joinpath(example_md_dir(x_examples), basename(example_source)); force)
+                Literate.markdown(
+                    example_source,
+                    md_dir;
+                    documenter = false,
+                    info = verbose(),
+                    preprocess = buffer -> replace_source_url(buffer, basename(example_source)),
+                    postprocess = replace_atat
+                )
+                push!(example_md, joinpath(x_examples, splitext(basename(example_source))[1] * ".md"))
+                push!(example_titles, title)
+            else
+                @warn "$(example_source) appears to be not a Julia file, skipping"
+            end
         end
-        push!(example_md, joinpath(x_examples, splitext(basename(example_source))[1] * ".md"))
-    end
-    cd(thisdir)
-    return if use_module_titles || use_script_titles
-        example_md
-    else
-        Pair.(first.(modulelist), example_md)
+        return if use_module_titles || use_script_titles
+            example_md
+        else
+            Pair.(example_titles, example_md)
+        end
+    finally
+        cd(thisdir)
     end
 end
 
@@ -160,10 +167,11 @@ if it is defined in this module, passing `kwargs...`.
 macro testmodule(source, kwargs...)
     return esc(
         :(
-            mod = include($source);
-            if Base.invokelatest(isdefined, mod, :runtests)
-                ExampleJuggler.verbose() && @info "testing " * basename($(source))
-                Base.invokelatest(Base.invokelatest(getproperty, mod, :runtests); $(kwargs...))
+            let mod = include($source)
+                if Base.invokelatest(isdefined, mod, :runtests)
+                    ExampleJuggler.verbose() && @info "testing " * basename($(source))
+                    Base.invokelatest(Base.invokelatest(getproperty, mod, :runtests); $(kwargs...))
+                end
             end
         )
     )

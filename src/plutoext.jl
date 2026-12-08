@@ -162,15 +162,18 @@ function docplutonotebooks(
     )
     startroot!(pwd())
     thisdir = pwd()
-    notebooklist = homogenize_notebooklist(notebooklist)
-    notebooks = last.(notebooklist)
-    if iframe
-        mdpaths = docplutosliderserver(example_dir, notebooks; pluto_project, source_prefix, iframe_height, ntasks)
-    else
-        mdpaths = docplutostatichtml(example_dir, notebooks; append_build_context, distributed, pluto_project, ntasks, documenter_code_blocks)
+    try
+        notebooklist = homogenize_notebooklist(notebooklist)
+        notebooks = last.(notebooklist)
+        if iframe
+            mdpaths = docplutosliderserver(example_dir, notebooks; pluto_project, source_prefix, iframe_height, ntasks)
+        else
+            mdpaths = docplutostatichtml(example_dir, notebooks; append_build_context, distributed, pluto_project, ntasks, documenter_code_blocks)
+        end
+        return Pair.(first.(notebooklist), mdpaths)
+    finally
+        cd(thisdir)
     end
-    cd(thisdir)
-    return Pair.(first.(notebooklist), mdpaths)
 end
 
 """

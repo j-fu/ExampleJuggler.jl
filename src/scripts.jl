@@ -30,7 +30,7 @@ end
 
 Generate a random module name.
 """
-randmod() = "mod" * string(uuid1())[1:8]
+randmod() = "mod" * replace(string(uuid4()), "-" => "")
 
 
 """
@@ -69,13 +69,14 @@ it in the context of the calling module. If the script contains a function
 macro plotscript(source, kwargs...)
     return esc(
         :(
-            mod = eval(ExampleJuggler.parsescript($(source)));
-            if Base.invokelatest(isdefined, mod, :generateplots)
-                ExampleJuggler.verbose() && @info "generating plots for " * normpath($(source))
-                Base.invokelatest(
-                    Base.invokelatest(getproperty, mod, :generateplots), ExampleJuggler.example_md_dir(ExampleJuggler.script_examples);
-                    $(kwargs...)
-                )
+            let mod = eval(ExampleJuggler.parsescript($(source)))
+                if Base.invokelatest(isdefined, mod, :generateplots)
+                    ExampleJuggler.verbose() && @info "generating plots for " * normpath($(source))
+                    Base.invokelatest(
+                        Base.invokelatest(getproperty, mod, :generateplots), ExampleJuggler.example_md_dir(ExampleJuggler.script_examples);
+                        $(kwargs...)
+                    )
+                end
             end
         )
     )
@@ -89,11 +90,12 @@ Run  [`ExampleJuggler.@plotscript`](@ref) for each script in `scripts`.
 macro plotscripts(example_dir, scripts, kwargs...)
     return esc(
         quote
-            sources = last.(ExampleJuggler.homogenize_notebooklist($(scripts)))
-            for source in sources
-                base, ext = splitext(source)
-                if ext == ".jl"
-                    ExampleJuggler.@plotscript(joinpath($example_dir, source), $(kwargs...))
+            let sources = last.(ExampleJuggler.homogenize_notebooklist($(scripts)))
+                for source in sources
+                    base, ext = splitext(source)
+                    if ext == ".jl"
+                        ExampleJuggler.@plotscript(joinpath($example_dir, source), $(kwargs...))
+                    end
                 end
             end
         end
