@@ -38,14 +38,15 @@ Include module into context of calling module and execute `generateplots(;kwargs
 macro plotmodule(source, kwargs...)
     return esc(
         :(
-            mod = include($source);
-            if Base.invokelatest(isdefined, mod, :generateplots)
-                ExampleJuggler.verbose() && @info "generating plots for " * normpath($(source))
-                Base.invokelatest(
-                    Base.invokelatest(getproperty, mod, :generateplots),
-                    ExampleJuggler.example_md_dir(ExampleJuggler.module_examples);
-                    $(kwargs...)
-                )
+            let mod = include($source)
+                if Base.invokelatest(isdefined, mod, :generateplots)
+                    ExampleJuggler.verbose() && @info "generating plots for " * normpath($(source))
+                    Base.invokelatest(
+                        Base.invokelatest(getproperty, mod, :generateplots),
+                        ExampleJuggler.example_md_dir(ExampleJuggler.module_examples);
+                        $(kwargs...)
+                    )
+                end
             end
         )
     )
@@ -59,11 +60,12 @@ Plot several scripts defining modules via [`@plotmodule`](@ref).
 macro plotmodules(example_dir, modules, kwargs...)
     return esc(
         quote
-            sources = last.(ExampleJuggler.homogenize_notebooklist($(modules)))
-            for source in sources
-                base, ext = splitext(source)
-                if ext == ".jl"
-                    ExampleJuggler.@plotmodule(joinpath($example_dir, source), $(kwargs...))
+            let sources = last.(ExampleJuggler.homogenize_notebooklist($(modules)))
+                for source in sources
+                    base, ext = splitext(source)
+                    if ext == ".jl"
+                        ExampleJuggler.@plotmodule(joinpath($example_dir, source), $(kwargs...))
+                    end
                 end
             end
         end
@@ -160,10 +162,11 @@ if it is defined in this module, passing `kwargs...`.
 macro testmodule(source, kwargs...)
     return esc(
         :(
-            mod = include($source);
-            if Base.invokelatest(isdefined, mod, :runtests)
-                ExampleJuggler.verbose() && @info "testing " * basename($(source))
-                Base.invokelatest(Base.invokelatest(getproperty, mod, :runtests); $(kwargs...))
+            let mod = include($source)
+                if Base.invokelatest(isdefined, mod, :runtests)
+                    ExampleJuggler.verbose() && @info "testing " * basename($(source))
+                    Base.invokelatest(Base.invokelatest(getproperty, mod, :runtests); $(kwargs...))
+                end
             end
         )
     )

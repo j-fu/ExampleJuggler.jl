@@ -10,6 +10,9 @@ All notable changes to this project will be documented in this file.
   (or removes it if it was unset) instead of leaving it set to the literal string `"nothing"`
 - Remove the broken default argument from `homogenize_notebooklist`, which used to error
   with `too many parameters for type Array` when called without arguments
+- Keep the internal bookkeeping variables of `@plotmodule`, `@plotmodules`, `@testmodule`,
+  `@plotscript` and `@plotscripts` in `let` blocks so they no longer shadow names such as
+  `mod`, `sources`, `base` or `ext` in the calling module
 
 ## [2.8.0] - 2026-10-11
 - `invokelatest` for plot generation from scripts

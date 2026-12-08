@@ -3,38 +3,6 @@
 Findings from a code review on 2026-12-08. Severity-ordered: confirmed runtime bugs first,
 then logic/robustness issues found by inspection, then minor/style issues.
 
-## Confirmed bugs (reproduced at runtime)
-
-### 3. Unhygienic `mod = include(...)` in `@testmodule`/`@plotmodule`/`@plotscript` can shadow `Base.mod`
-
-`src/modules.jl:38-52,160-170`, `src/scripts.jl:69-82`
-
-These macros do `esc(:(mod = include($source); ...))`, assigning into the *caller's* scope
-under the fixed name `mod`. Called directly at a module's top level (not inside a
-function/loop), this rebinds `mod`, permanently shadowing `Base.mod` for the rest of that
-scope. Reproduced:
-
-```julia
-module M
-using ExampleJuggler
-ExampleJuggler.@testmodule("ProbeModule.jl", a = 2)
-end
-M.mod(7, 3)
-# ERROR: MethodError: objects of type Module are not callable
-```
-
-The plural wrappers (`@testmodules`, `@plotmodules`) happen to dodge this specific symptom
-because their `for source in ...` loop body is a Julia "soft scope", so the assignment stays
-loop-local instead of touching the module global. That protection is an accident of Julia's
-soft-scope rules, not a deliberate design choice, and it applies by the same mechanism to the
-other generic names these macros assign (`source`, `sources`, `base`, `ext`): if the calling
-scope already has a global of one of those names, the loop will silently overwrite it instead
-of creating a local.
-
-**Fix:** don't rely on scope accidents — use `let`/`gensym`'d locals for internal bookkeeping
-variables, and only `esc()` the user-supplied subexpressions (`$source`, `$(kwargs...)`), not
-the whole template.
-
 ## Logic/robustness issues (found by inspection)
 
 ### 4. `docmodules` pushes a markdown path even when the source file is skipped
