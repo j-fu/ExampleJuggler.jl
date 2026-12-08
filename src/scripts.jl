@@ -30,7 +30,7 @@ end
 
 Generate a random module name.
 """
-randmod() = "mod" * string(uuid1())[1:8]
+randmod() = "mod" * replace(string(uuid4()), "-" => "")
 
 
 """

@@ -26,6 +26,8 @@ All notable changes to this project will be documented in this file.
 
 - Factor the common line replacement logic of `replace_source_url` and `replace_atat` into
   a shared `replace_lines` helper
+- Generate module names in `randmod()` from a full random UUIDv4 instead of the
+  8-character time-low fragment of a UUIDv1
 
 ## [2.8.0] - 2026-10-11
 - `invokelatest` for plot generation from scripts

@@ -3,21 +3,7 @@
 Findings from a code review on 2026-12-08. Severity-ordered: confirmed runtime bugs first,
 then logic/robustness issues found by inspection, then minor/style issues.
 
-## Logic/robustness issues (found by inspection)
-
 ## Minor / style
-
-### 8. `randmod()` uniqueness is weaker than it looks
-
-`src/scripts.jl:33`
-
-```julia
-randmod() = "mod" * string(uuid1())[1:8]
-```
-
-This takes only the time-low field of a v1 UUID, which is a slowly-incrementing counter
-(wraps every ~7 minutes), not random entropy. Fine in practice for sequential test runs, but
-not the "random" guarantee the docstring implies.
 
 ### 9. `verbose!` and `startroot!` are oddly coupled, with no reset
 
