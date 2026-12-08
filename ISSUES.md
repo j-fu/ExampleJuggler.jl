@@ -5,24 +5,6 @@ then logic/robustness issues found by inspection, then minor/style issues.
 
 ## Logic/robustness issues (found by inspection)
 
-### 5. Asymmetric/fragile Pkg environment switching across the two Pluto extensions
-
-- `ExampleJugglerPlutoStaticHTMLExt.docplutostatichtml` saves
-  `project = Base.active_project()`, activates `pluto_project`, and restores it afterward —
-  but with no `try/finally`, so an exception in `build_notebooks` leaves the environment
-  switched.
-- `ExampleJugglerPlutoSliderServerExt.docplutosliderserver` activates `pluto_project` but
-  **never restores the original active project at all**. If `pluto_project` differs from the
-  docs environment (the documented use case), subsequent code in the same `make.jl` run (e.g.
-  the `makedocs()` call) keeps running against the notebooks' environment.
-
-Note this path isn't covered by `test/runtests.jl` (`PlutoSliderServer`/`PlutoStaticHTML` are
-in `[extras]` but not in the `test` target of `Project.toml`), so CI doesn't catch regressions
-here.
-
-**Fix:** mirror the save/restore in `docplutosliderserver`, and wrap both restores in
-`try/finally`.
-
 ### 6. `cd(thisdir)` restoration isn't exception-safe
 
 `docmodules` and `docplutonotebooks` (`src/modules.jl`, `src/plutoext.jl`)

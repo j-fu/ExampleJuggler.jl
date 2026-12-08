@@ -15,6 +15,9 @@ All notable changes to this project will be documented in this file.
   `mod`, `sources`, `base` or `ext` in the calling module
 - `docmodules` no longer returns a path to a markdown file for skipped non-Julia entries
   (and keeps titles and paths aligned for the remaining entries)
+- `docplutostatichtml` and `docplutosliderserver` restore the previously active Pkg project
+  in a `finally` block; `docplutosliderserver` now restores it at all (previously it left the
+  notebook environment active)
 
 ## [2.8.0] - 2026-10-11
 - `invokelatest` for plot generation from scripts
