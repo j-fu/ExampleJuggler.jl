@@ -94,34 +94,37 @@ function docmodules(
     )
     startroot!(pwd())
     thisdir = pwd()
-    md_dir = example_md_dir(x_examples)
-    modulelist = homogenize_notebooklist(modules)
-    example_sources = joinpath.(example_dir, last.(modulelist))
-    example_md = String[]
-    example_titles = String[]
-    for (title, example_source) in zip(first.(modulelist), example_sources)
-        example_base, ext = splitext(example_source)
-        if ext == ".jl"
-            cp(example_source, joinpath(example_md_dir(x_examples), basename(example_source)); force)
-            Literate.markdown(
-                example_source,
-                md_dir;
-                documenter = false,
-                info = verbose(),
-                preprocess = buffer -> replace_source_url(buffer, basename(example_source)),
-                postprocess = replace_atat
-            )
-            push!(example_md, joinpath(x_examples, splitext(basename(example_source))[1] * ".md"))
-            push!(example_titles, title)
-        else
-            @warn "$(example_source) appears to be not a Julia file, skipping"
+    try
+        md_dir = example_md_dir(x_examples)
+        modulelist = homogenize_notebooklist(modules)
+        example_sources = joinpath.(example_dir, last.(modulelist))
+        example_md = String[]
+        example_titles = String[]
+        for (title, example_source) in zip(first.(modulelist), example_sources)
+            example_base, ext = splitext(example_source)
+            if ext == ".jl"
+                cp(example_source, joinpath(example_md_dir(x_examples), basename(example_source)); force)
+                Literate.markdown(
+                    example_source,
+                    md_dir;
+                    documenter = false,
+                    info = verbose(),
+                    preprocess = buffer -> replace_source_url(buffer, basename(example_source)),
+                    postprocess = replace_atat
+                )
+                push!(example_md, joinpath(x_examples, splitext(basename(example_source))[1] * ".md"))
+                push!(example_titles, title)
+            else
+                @warn "$(example_source) appears to be not a Julia file, skipping"
+            end
         end
-    end
-    cd(thisdir)
-    return if use_module_titles || use_script_titles
-        example_md
-    else
-        Pair.(example_titles, example_md)
+        return if use_module_titles || use_script_titles
+            example_md
+        else
+            Pair.(example_titles, example_md)
+        end
+    finally
+        cd(thisdir)
     end
 end
 

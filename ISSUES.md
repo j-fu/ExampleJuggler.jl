@@ -5,17 +5,6 @@ then logic/robustness issues found by inspection, then minor/style issues.
 
 ## Logic/robustness issues (found by inspection)
 
-### 6. `cd(thisdir)` restoration isn't exception-safe
-
-`docmodules` and `docplutonotebooks` (`src/modules.jl`, `src/plutoext.jl`)
-
-Both capture `thisdir = pwd()` and `cd` back to it only at the very end of the function, not in
-a `finally`. If `Literate.markdown`/`build_notebooks` throws partway through the loop, the
-process's cwd is left changed for whatever runs next.
-
-**Fix:** wrap the body in `try ... finally cd(thisdir) end`, or use `cd(dir) do ... end` where
-possible (as already done in `@testscript`).
-
 ## Minor / style
 
 ### 7. DRY violation between `replace_source_url` and `replace_atat`

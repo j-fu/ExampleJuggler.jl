@@ -18,6 +18,9 @@ All notable changes to this project will be documented in this file.
 - `docplutostatichtml` and `docplutosliderserver` restore the previously active Pkg project
   in a `finally` block; `docplutosliderserver` now restores it at all (previously it left the
   notebook environment active)
+- `docmodules` and `docplutonotebooks` restore the working directory in a `finally` block,
+  so a failure during documentation generation no longer leaves the process in another
+  directory
 
 ## [2.8.0] - 2026-10-11
 - `invokelatest` for plot generation from scripts
