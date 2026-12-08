@@ -22,6 +22,11 @@ All notable changes to this project will be documented in this file.
   so a failure during documentation generation no longer leaves the process in another
   directory
 
+### Changed
+
+- Factor the common line replacement logic of `replace_source_url` and `replace_atat` into
+  a shared `replace_lines` helper
+
 ## [2.8.0] - 2026-10-11
 - `invokelatest` for plot generation from scripts
 - Julia >=1.10

@@ -1,17 +1,25 @@
 """
+    replace_lines(input, pattern, replacement)
+
+Return `input` with `pattern` replaced by `replacement` in each line.
+"""
+function replace_lines(input, pattern, replacement)
+    lines_in = collect(eachline(IOBuffer(input)))
+    lines_out = IOBuffer()
+    for line in lines_in
+        println(lines_out, replace(line, pattern => replacement))
+    end
+    return String(take!(lines_out))
+end
+
+
+"""
     replace_source_url(input, source_url)
 
 Replace "@__SOURCE_URL__" marker with url of source.
 Used for preprocessing the input of `Literate.markdown` in [`ExampleJuggler.docmodules`](@ref).
 """
-function replace_source_url(input, source_url)
-    lines_in = collect(eachline(IOBuffer(input)))
-    lines_out = IOBuffer()
-    for line in lines_in
-        println(lines_out, replace(line, "@__SOURCE_URL__" => source_url))
-    end
-    return String(take!(lines_out))
-end
+replace_source_url(input, source_url) = replace_lines(input, "@__SOURCE_URL__", source_url)
 
 
 """
@@ -20,14 +28,7 @@ end
 Replace "@@" marker with "@".
 Used for postprocessing the output of `Literate.markdown` in [`ExampleJuggler.docmodules`](@ref).
 """
-function replace_atat(input)
-    lines_in = collect(eachline(IOBuffer(input)))
-    lines_out = IOBuffer()
-    for line in lines_in
-        println(lines_out, replace(line, "@@" => "@"))
-    end
-    return String(take!(lines_out))
-end
+replace_atat(input) = replace_lines(input, "@@", "@")
 
 
 """

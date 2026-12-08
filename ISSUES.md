@@ -7,36 +7,6 @@ then logic/robustness issues found by inspection, then minor/style issues.
 
 ## Minor / style
 
-### 7. DRY violation between `replace_source_url` and `replace_atat`
-
-`src/modules.jl:1-30`
-
-`replace_source_url` and `replace_atat` are byte-for-byte identical line-processing loops
-except for the `replace(...)` pattern used:
-
-```julia
-function replace_source_url(input, source_url)
-    lines_in = collect(eachline(IOBuffer(input)))
-    lines_out = IOBuffer()
-    for line in lines_in
-        println(lines_out, replace(line, "@__SOURCE_URL__" => source_url))
-    end
-    return String(take!(lines_out))
-end
-
-function replace_atat(input)
-    lines_in = collect(eachline(IOBuffer(input)))
-    lines_out = IOBuffer()
-    for line in lines_in
-        println(lines_out, replace(line, "@@" => "@"))
-    end
-    return String(take!(lines_out))
-end
-```
-
-**Fix:** factor into one helper, e.g. `replace_lines(input, pat, rep)`, per the project's own
-DRY rule.
-
 ### 8. `randmod()` uniqueness is weaker than it looks
 
 `src/scripts.jl:33`
