@@ -78,4 +78,4 @@ end
 
 homogenize_entry(p::Pair) = p
 homogenize_entry(s::String) = Pair(splitext(basename(s))[1], s)
-homogenize_notebooklist(list = Vector{Union{String}, Pair{String, String}}) = homogenize_entry.(list)
+homogenize_notebooklist(list) = homogenize_entry.(list)

@@ -5,24 +5,6 @@ then logic/robustness issues found by inspection, then minor/style issues.
 
 ## Confirmed bugs (reproduced at runtime)
 
-### 2. Dead/broken default argument in `homogenize_notebooklist`
-
-`src/common.jl:81`
-
-```julia
-homogenize_notebooklist(list = Vector{Union{String}, Pair{String, String}}) = homogenize_entry.(list)
-```
-
-This looks like an attempted type annotation but is written as a default *value*. If ever
-called with no argument it throws:
-
-```
-too many parameters for type `Array`: expected 1, got 2
-```
-
-(confirmed). Currently harmless because every call site passes an explicit list, but it is
-dead/misleading code. Likely intended: `list::Vector{Union{String, Pair{String,String}}}`.
-
 ### 3. Unhygienic `mod = include(...)` in `@testmodule`/`@plotmodule`/`@plotscript` can shadow `Base.mod`
 
 `src/modules.jl:38-52,160-170`, `src/scripts.jl:69-82`
